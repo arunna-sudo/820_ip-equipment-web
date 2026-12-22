@@ -1,4 +1,3 @@
-
 const equipments = [
   { id: 1, name: "กล้อง Canon EOS R50", category: "กล้อง", status: "available" },
   { id: 2, name: "ขาตั้งกล้อง", category: "กล้อง", status: "borrowed" },
@@ -8,6 +7,7 @@ const equipments = [
   { id: 6, name: "โน้ตบุ๊ก", category: "คอมพิวเตอร์", status: "available" },
 ];
 console.table(equipments);
+
 // ---------- P2: สร้างการ์ดจากข้อมูล ----------
 const grid = document.querySelector("#card-grid");
 
@@ -35,5 +35,17 @@ function render(list) {
   grid.replaceChildren(...cards);
 }
 
+// ---------- P3: ค้นหา ----------
+const searchInput = document.querySelector("#search");
+
+function applyFilters() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const result = equipments.filter((item) =>
+    item.name.toLowerCase().includes(keyword));
+  render(result);
+}
+
+searchInput.addEventListener("input", applyFilters);
+
 // ---------- เริ่มทำงาน (ส่วนนี้อยู่ท้ายไฟล์เสมอ) ----------
-render(equipments);
+applyFilters();
