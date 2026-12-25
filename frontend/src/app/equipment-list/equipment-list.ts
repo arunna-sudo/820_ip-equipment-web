@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Equipment } from '../models/equipment';
 import { EquipmentCard } from '../equipment-card/equipment-card';
 
@@ -10,6 +10,7 @@ import { EquipmentCard } from '../equipment-card/equipment-card';
 })
 export class EquipmentList {
   title = 'อุปกรณ์ทั้งหมด';
+
   equipments: Equipment[] = [
     { id: 1, name: 'กล้อง Canon EOS R50', category: 'กล้อง', status: 'available' },
     { id: 2, name: 'ขาตั้งกล้อง', category: 'กล้อง', status: 'borrowed' },
@@ -20,6 +21,8 @@ export class EquipmentList {
   ];
 
   keyword = '';
+  cart = signal<Equipment[]>([]);
+  cartCount = computed(() => this.cart().length);
 
   get filtered(): Equipment[] {
     const text = this.keyword.trim().toLowerCase();
@@ -30,7 +33,20 @@ export class EquipmentList {
     return this.equipments.filter((item) => item.status === 'available').length;
   }
 
+  isInCart(item: Equipment): boolean {
+    return this.cart().some((e) => e.id === item.id);
+  }
+
   onAdd(item: Equipment): void {
-    console.log('เพิ่มในรายการยืม:', item.name);
+    if (this.isInCart(item)) return;
+    this.cart.update((list) => [...list, item]);
+  }
+
+  remove(item: Equipment): void {
+    this.cart.update((list) => list.filter((e) => e.id !== item.id));
+  }
+
+  clear(): void {
+    this.cart.set([]);
   }
 }
